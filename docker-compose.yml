@@ -11,5 +11,51 @@ services:
     volumes:
       - savequest_postgres_data:/var/lib/postgresql/data
 
+  user-service:
+    build: ./user-service
+    container_name: savequest-user-service
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/savequest
+      SPRING_DATASOURCE_USERNAME: savequest_user
+      SPRING_DATASOURCE_PASSWORD: savequest_password
+    depends_on:
+      - postgres
+
+  savings-service:
+    build: ./savings-service
+    container_name: savequest-savings-service
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/savequest
+      SPRING_DATASOURCE_USERNAME: savequest_user
+      SPRING_DATASOURCE_PASSWORD: savequest_password
+    depends_on:
+      - postgres
+      - rewards-service
+
+  frontend:
+    build: ./frontend
+    container_name: savequest-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - user-service
+      - savings-service
+      - rewards-service
+  rewards-service:
+    build: ./rewards-service
+    container_name: savequest-rewards-service
+    ports:
+      - "8083:8083"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/savequest
+      SPRING_DATASOURCE_USERNAME: savequest_user
+      SPRING_DATASOURCE_PASSWORD: savequest_password
+    depends_on:
+      - postgres
+
 volumes:
   savequest_postgres_data:
